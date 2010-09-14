@@ -197,7 +197,7 @@ public class Simpler2 {
 	}	
 }
 
-So when create your own SLRCommands you need to specify it's type. IMHO shoot is sufficient to be boolean (you could be fancier using Integer to figure out whether it didn't work because the flash was not loaded, autofocus didn't work, or whatever other reason). This is done with the type parameter: 
+p. So when create your own SLRCommands you need to specify it's type. IMHO shoot is sufficient to be boolean (you could be fancier using Integer to figure out whether it didn't work because the flash was not loaded, autofocus didn't work, or whatever other reason). This is done with the type parameter: 
 @new SLRCommand<Boolean>@
 
 Whatever you want to do should happen inside the run method. It has a few variables and methods defined that make your life easier, for instance @sendCommand( x, y )@ is just a shortcut to 
