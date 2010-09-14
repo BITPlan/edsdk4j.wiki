@@ -1,1 +1,172 @@
-Welcome to the edsdk4j wiki!
+The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. The SDK is written in C and this Java wrapper provides two different way to access the library. 
+
+Currently there are some very important limitations: 
+1. It only works in windows, as I have now idea how dispatch messages on linux/mac os.... anyone? 
+2. Everything is in development, things might change rapidly. 
+3. I'm not allowed allowed to include the required dll's for the SDK, please apply for a download yourself. It might take a few days... 
+
+h2. Getting started 
+
+First you need to apply and download the EDSK, you might hate canon after this because it took so long. 
+Then place all dlls from EDSDK inside the "dlls" folder of this project (of course you should clone it first). 
+After those two steps import your clone in eclipse, all the required project files are included. 
+
+h2. Simple Example
+
+The jni-magic to the native libraries is done with the wonderful jna and jnaerator projects. Basically this allows you to translate code from C-Examples very directly to Java. 
+
+Most functionality is found using @edsdk.CanonSDK.INSTANCE@ . 
+
+bc.. package gettingstarted;
+
+import com.sun.jna.NativeLong;
+import com.sun.jna.Pointer;
+import com.sun.jna.platform.win32.Kernel32;
+import com.sun.jna.platform.win32.User32;
+import com.sun.jna.platform.win32.User32.MSG;
+import com.sun.jna.platform.win32.W32API.HMODULE;
+import com.sun.jna.ptr.NativeLongByReference;
+
+import edsdk.SLRHelpers;
+import edsdk.CanonSDK;
+import edsdk.CanonSDK.EdsObjectEventHandler;
+import edsdk.CanonSDK.EdsVoid;
+import edsdk.CanonSDK.__EdsObject;
+
+/** Simple example of JNA interface mapping and usage. */
+public class Main {
+
+	public static CanonSDK EDSDK = CanonSDK.INSTANCE; 
+	static final User32 lib = User32.INSTANCE;
+	static final HMODULE hMod = Kernel32.INSTANCE.GetModuleHandle("Me");
+	
+	public static void main(String[] args) throws InterruptedException {
+		int result = 0; 
+		
+		result = EDSDK.EdsInitializeSDK(); 
+		check( result ); 
+		
+		__EdsObject list[] = new __EdsObject[1]; 
+		debug( list ); 
+		result = EDSDK.EdsGetCameraList( list );		
+		debug( list ); 
+		check( result ); 
+		
+		NativeLongByReference outRef = new NativeLongByReference(); 
+		result = EDSDK.EdsGetChildCount( list[0], outRef ); 
+		check( result ); 
+		System.out.println( "Cameras: " + outRef.getValue().longValue() );
+		long numCams = outRef.getValue().longValue(); 
+		if( numCams == 0 ){
+			System.out.println( "no camera found" ); 
+		}
+		
+		__EdsObject camera[] = new __EdsObject[1]; 
+		debug( camera ); 
+		result = EDSDK.EdsGetChildAtIndex( list[0], new NativeLong( 0 ), camera ); 
+		debug( camera ); 
+		check( result ); 
+		
+		EdsVoid context = new EdsVoid( new Pointer( 0 ) );
+		EdsObjectEventHandler handler = new EdsObjectEventHandler() {
+			@Override
+			public NativeLong invoke(NativeLong inEvent, __EdsObject inRef, EdsVoid inContext) {
+				System.out.println( "Event!!!" + inEvent.doubleValue() + ", " + inContext ); 
+				return new NativeLong( -1 );
+				//return -1;
+			}
+		}; 
+		
+		EDSDK.EdsSetObjectEventHandler( camera[0], new NativeLong( CanonSDK.kEdsObjectEvent_All ), handler, context );
+		
+		result = EDSDK.EdsOpenSession( camera[0] ); 
+		check( result ); 
+		
+		// Do stuff here, like ... take an image... 
+		//result = EDSDK.EdsSendCommand( camera[0], new NativeLong( TestLibrary.kEdsCameraCommand_TakePicture ), new NativeLong( 0 ) ); 
+		//check( result ); 
+		
+		// Wait a little bit! 
+		dispatchMessages();
+	}
+	
+	public static void check( int result ){
+		if( result != EDSDK.EDS_ERR_OK ){
+			System.out.println( "Error: " + SLRHelpers.toString( result ) ); 
+		}
+	}
+	
+	public static void debug( __EdsObject[] obj ){
+		System.out.println("----------------"); 
+		for( __EdsObject o : obj ){
+			if( o != null ){
+				System.out.println( o + ": " + o.getPointer().getLong(0) );; 
+			}
+		}
+	}
+
+	public static void dispatchMessages() {
+		// This bit never returns from GetMessage
+		int count = 0; 
+		int result;
+		MSG msg = new MSG();
+
+		while ((result = lib.GetMessage(msg, null, 0, 0)) != 0) {
+
+			if (result == -1) {
+				System.err.println("error in get message");
+				break;
+			}
+
+			else {
+				count ++; 
+				lib.TranslateMessage(msg);
+				try{lib.DispatchMessage(msg);}
+				catch( Error e ){ e.printStackTrace(); }
+			}
+		}
+
+	}
+}
+
+p. So, maybe it's not as straightforward as you might have thought. If you don't give a *, then just skip to the next chapter. 
+If you do, here's what's going on: 
+
+As a Java-Programmer you'd expect a method to throw an exception when something irregular happens, but because this is a direct mapping of a C-library we always get an integer as a return value instead. That integer is hopefully zero, which is equivalent to "success". 
+
+So this first line 
+		@result = EDSDK.EdsInitializeSDK();@
+tries to initialize the sdk, if everything went fine result will be zero. 
+
+After that we create an array __EdsObjects ...
+		@EdsObject list[] = new __EdsObject[ 1 ];@
+		@result = EDSDK.EdsGetCameraList( list );@	
+... and the GetCameraList() call will place a camera list object in the first array element. 
+
+This is also something that you'll find in the Java version of the EDSDK all over the place: Even if you just need one object, you'll have to pass in an array of length one and then use the first object. This has something todo with the way JNA works and shouldn't really concern you. It just looks a little ugly. 
+
+From then on everything is very much self explaining, adding a listener, calling commands like takeImage, etc. 
+
+At end it gets interresting again: The camera sends a lot of notifications, e.g. when an image was taken,  but you have to manully poll from the windows messaging system and dispatch them, which somehow makes the notifications end up inside the EDSDK and ultimately this will trigger your listeners. 
+The dispatchMessages() method uses the User32.dll to receive and dispatch those messages, again through JNA. 
+To see how this works just try the following: Run the above example and then press the shutter button on your camera. A text giving you the event id should appear on the command line. If you would now remove the translate and dispatch method calls those notifications wouldn't work at all. 
+
+
+The biggest downside is that EDSDK is not made for multithreaded environments, you should have random crashes or missing notifications if you try it. This is why i decided to add some additional code to turn the EDSDK into a more Java-style library (but of course there's no problem using code like the above if you're just porting an example from C). 
+
+
+h2. An even simpler Example: 
+
+bc.. package gettingstarted;
+
+import edsdk.SLR;
+
+/** Simple example of JNA interface mapping and usage. */
+public class Simpler {
+	public static void main(String[] args) throws InterruptedException {
+		SLR slr = new SLR(); 
+		slr.openSession();
+		slr.shoot(); 
+		slr.closeSession();
+	}	
+}
