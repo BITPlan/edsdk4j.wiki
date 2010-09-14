@@ -13,7 +13,15 @@ First you need to apply and download the EDSK, you might hate canon after this b
 Then place all dlls from EDSDK inside the "dlls" folder of this project (of course you should clone it first). 
 After those two steps import your clone in eclipse, all the required project files are included. 
 
-h2. Simple Example
+h2. Examples
+
+Before going too much into detail it's best to look at the examples. The following examples are found inside src/gettingstarted: 
+1. simple example: uses the c-library as directly as possible, discussed below. 
+2. simpler example: uses the higher-level java api, discussed below. 
+3. mixed: how to combine the two to get the best out of both worlds
+4. live view: the quickest way to access your cameras live view mode
+
+h3. Simple Example
 
 The jni-magic to the native libraries is done with the wonderful jna and jnaerator projects. Basically this allows you to translate code from C-Examples very directly to Java. 
 
@@ -157,7 +165,7 @@ To see how this works just try the following: Run the above example and then pre
 The biggest downside is that EDSDK is not made for multithreaded environments, you should have random crashes or missing notifications if you try it. This is why i decided to add some additional code to turn the EDSDK into a more Java-style library (but of course there's no problem using code like the above if you're just porting an example from C). 
 
 
-h2. An even simpler Example: 
+h3. An even simpler Example: 
 
 bc.. package gettingstarted;
 
