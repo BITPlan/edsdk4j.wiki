@@ -164,7 +164,6 @@ To see how this works just try the following: Run the above example and then pre
 
 The biggest downside is that EDSDK is not made for multithreaded environments, you should have random crashes or missing notifications if you try it. This is why i decided to add some additional code to turn the EDSDK into a more Java-style library (but of course there's no problem using code like the above if you're just porting an example from C). 
 
-
 h3. An even simpler Example: 
 
 bc.. package gettingstarted;
@@ -181,6 +180,7 @@ public class Simpler {
 	}	
 }
 
+p. 
 
 h3. Combining the two: 
 
@@ -188,6 +188,7 @@ Obviously the second examples takes away some of work of of initializing, but th
 This extensibility is much needed, because you'll notice quite quickly that the SLR class so far _only_ has the three methods quoted above. 
 
 So how can you extend it? Here's an example how to trigger the camera: 
+
 bc.. package gettingstarted;
 
 import edsdk.SLR;
