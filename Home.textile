@@ -1,9 +1,10 @@
-The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. The SDK is written in C and this Java wrapper provides two different way to access the library. 
+The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. 
 
-Currently there are some very important limitations: 
+Currently there are some very important limitations you shouldn't forgot: 
 1. It only works in windows, as I have now idea how dispatch messages on linux/mac os.... anyone? 
-2. Everything is in development, things might change rapidly. 
+2. Everything is in crazy development, things will change, a lot! 
 3. I'm not allowed allowed to include the required dll's for the SDK, please apply for a download yourself. It might take a few days... 
+4. Parts of the code is based on the openframeworks classes for ofxCanonCameraWrapper. 
 
 h2. Getting started 
 
@@ -170,3 +171,36 @@ public class Simpler {
 		slr.closeSession();
 	}	
 }
+
+
+h3. Combining the two: 
+
+Obviously the second examples takes away some of work of of initializing, but there's another reason it was put in a class and didn't just end up being a helper method: It takes complete care of threading and registering/unregistering events for you. 
+This extensibility is much needed, because you'll notice quite quickly that the SLR class so far _only_ has the three methods quoted above. 
+
+So how can you extend it? Here's an example how to trigger the camera: 
+bc.. package gettingstarted;
+
+import edsdk.SLR;
+
+public class Simpler2 {
+	public static void main(String[] args) throws InterruptedException {
+		SLR slr = new SLR(); 
+		slr.openSession();
+		boolean tookImage = slr.executeNow( new SLRCommand<Boolean>(){
+			public void run(){
+				result = sendCommand( CanonSDK.kEdsCameraCommand_TakePicture, 0 ); 
+				setResult( result == CanonSDK.EDS_ERR_OK );  
+			}
+		} ); 
+		slr.closeSession();
+	}	
+}
+
+So when create your own SLRCommands you need to specify it's type. IMHO shoot is sufficient to be boolean (you could be fancier using Integer to figure out whether it didn't work because the flash was not loaded, autofocus didn't work, or whatever other reason). This is done with the type parameter: 
+@new SLRCommand<Boolean>@
+
+Whatever you want to do should happen inside the run method. It has a few variables and methods defined that make your life easier, for instance @sendCommand( x, y )@ is just a shortcut to 
+bc. EDSDK.EdsSendCommand( camera, new NativeLong( x), new NativeLong( y) ); 
+
+For now please look at the source of SLRCommand to see what's defined. 
