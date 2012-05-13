@@ -1,4 +1,4 @@
-*Due to the lack of a Canon SLR I currently do not maintain this project. Feel free to fork and play with it! Also: it seems the user yaroc has a newer version than me, you might fork that one instead ... *
+*Due to the lack of a Canon SLR I currently do not maintain this project. Feel free to fork and play with it! Also: it seems the user yeroc has a newer version than me, you might fork that one instead ... *
 
 The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. 
 
