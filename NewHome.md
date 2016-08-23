@@ -6,7 +6,7 @@ Currently there are some very important limitations you shouldn't forget:
 3. We are not  allowed to include the required dll's for the SDK, please apply for a download yourself. It might take a few days... 
 4. Parts of the code is based on the openframeworks classes for ofxCanonCameraWrapper. 
 
-h2. Getting started 
+## Getting started 
 
 First you need to apply and download the EDSK, it might take a few days and you may not be accepted if you are trying
 to use this for personal use only.
@@ -23,7 +23,7 @@ h2. Examples
 The examples inside src/gettingstarted should provide a good starting point. 
 You can either use the c-style api directly (example 1), but you won't enjoy this (so look at examples 2, 3, ...) instead :) 
 
-h2. Mac Version
+## Mac Version
 
 There is no working mac version yet. These steps are necessary:  
 
