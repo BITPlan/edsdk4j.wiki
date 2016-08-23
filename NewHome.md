@@ -25,7 +25,7 @@ You can either use the c-style api directly (example 1), but you won't enjoy thi
 
 ## Mac Version
 
-There is no working mac version yet. These steps are necessary:  
+There is no working mac version yet. See https://github.com/kritzikratzi/edsdk4j/issues/23 These steps are necessary:  
 
 1. change all occurences of StdCallCallback (StdCallbackLibrary) to Callback (Library)
 2. remove all reference to windows api's. should be easy to find because they make your app crash when you launch :) 
@@ -90,6 +90,8 @@ Due to the lack of a Canon SLR I currently do not maintain this project. Feel fr
 
 ## JNA
 * https://github.com/java-native-access/jna
+* http://stackoverflow.com/questions/13510975/jnawhat-is-the-purpose-of-getfieldorder-in-structure-class
+* http://stackoverflow.com/questions/18876512/jna-cast-to-struct-from-void
 
 ## jnaerator
 * https://github.com/nativelibs4java/JNAerator
