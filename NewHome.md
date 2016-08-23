@@ -1,4 +1,4 @@
-##  Canon EOS Digital Software Development Kit EDSDK 
+##  EDSDK4J: Canon EOS Digital Software Development Kit EDSDK Java Wrapper
 The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. 
 
 Currently there are some very important limitations you shouldn't forget: 
