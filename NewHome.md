@@ -1,4 +1,4 @@
-##  EDSDK4J: Canon EOS Digital Software Development Kit EDSDK Java Wrapper
+#  EDSDK4J: Canon EOS Digital Software Development Kit EDSDK Java Wrapper
 The canon EDSDK is a great library to control pretty much any aspect of your canon SLR camera from any application. 
 
 Currently there are some very important limitations you shouldn't forget: 
@@ -18,7 +18,7 @@ Once you have the download copy the EDSDK folder into this project, you should s
   - Header</code></pre>
 After those two steps import the project in eclipse, all the required files are included. 
 
-h2. Examples
+## Examples
 
 The examples inside src/gettingstarted should provide a good starting point. 
 You can either use the c-style api directly (example 1), but you won't enjoy this (so look at examples 2, 3, ...) instead :) 
@@ -37,9 +37,28 @@ There is no working mac version yet. These steps are necessary:
 and needs to be used
 . 
 good luck :) 
+
 # Building
+Until 2016 the build environment for this project was ant which is now deprecated. You might want to use maven to get more mileage.
 ## Maven
+To build the jar file run
+```
+mvn package
+```
+
 ## Ant
+The ant build.xml is deprecated and might need some fiddling to get it work again 
+```
+ant
+```
+
+# Testing
+## JUnit-Tests
+
+## Maven
+```
+mvn test
+```
 
 # JNAErator
 ## JNAErator Maven plugin
